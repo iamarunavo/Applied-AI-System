@@ -61,6 +61,20 @@ All 18 songs are scored, sorted descending by score, and the top-k are returned 
 
 ![Top recommendations terminal output](recommendations_demo.png)
 
+#### Adversarial / Edge Case Profiles
+
+![Profile 1 — The Paradox: folk + sad + energy 0.9 + non-acoustic](edgecase1.png)
+
+![Profile 2 — The Ghost Genre: country + happy (no country songs in catalog)](edgecase2.png)
+
+![Profile 3 — The Acoustic Headbanger: metal + dark + energy 0.96 + likes_acoustic](edgecase3.png)
+
+![Profile 4 — The Lofi Indecision: lofi + chill + energy 0.38 + non-acoustic](edgecase4.png)
+
+![Profile 5 — The Low-Energy Raver: EDM + euphoric + energy 0.05 + acoustic](edgecase5.png)
+
+![Profile 6 — The Phantom Mood: pop + melancholic (no pop/melancholic song exists)](edgecase6.png)
+
 ---
 
 ## Getting Started

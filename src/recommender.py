@@ -81,7 +81,7 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
     """Return a weighted score in [0.0, 1.0] and a list of per-signal reason strings for one song."""
     reasons = []
 
-    # Genre match (weight: 0.35)
+    # Genre match (weight: 0.175 — halved from 0.35 to test energy sensitivity)
     if song["genre"] == user_prefs["genre"]:
         genre_score = 1.0
         reasons.append(f"Genre match: {song['genre']}")
@@ -97,7 +97,7 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
         mood_score = 0.0
         reasons.append(f"Mood mismatch: song is {song['mood']}, you prefer {user_prefs['mood']}")
 
-    # Energy proximity (weight: 0.20)
+    # Energy proximity (weight: 0.40 — doubled from 0.20 to test energy sensitivity)
     target_energy = float(user_prefs["energy"])
     song_energy = float(song["energy"])
     energy_score = 1.0 - abs(song_energy - target_energy)
@@ -116,20 +116,20 @@ def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
         f"target={'0.8 (acoustic)' if user_prefs['likes_acoustic'] else '0.2 (electronic)'}"
     )
 
-    # Tempo proximity (weight: 0.08)
+    # Tempo proximity (weight: 0.055 — trimmed from 0.08 to keep weights summing to 1.0)
     norm_tempo = (float(song["tempo_bpm"]) - TEMPO_MIN) / (TEMPO_MAX - TEMPO_MIN)
     tempo_score = 1.0 - abs(norm_tempo - target_energy)
     reasons.append(
         f"Tempo: {song['tempo_bpm']} BPM (normalized={norm_tempo:.2f}, target={target_energy:.2f})"
     )
 
-    # Weighted sum
+    # Weighted sum  (0.175 + 0.25 + 0.40 + 0.12 + 0.055 = 1.000)
     score = (
-        0.35 * genre_score
+        0.175 * genre_score
         + 0.25 * mood_score
-        + 0.20 * energy_score
+        + 0.40 * energy_score
         + 0.12 * acoustic_score
-        + 0.08 * tempo_score
+        + 0.055 * tempo_score
     )
     score = max(0.0, min(1.0, score))
 

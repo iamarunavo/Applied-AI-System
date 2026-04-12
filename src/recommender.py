@@ -1,4 +1,4 @@
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple, Optional 
 from dataclasses import dataclass
 
 @dataclass
@@ -50,24 +50,97 @@ def load_songs(csv_path: str) -> List[Dict]:
     Loads songs from a CSV file.
     Required by src/main.py
     """
-    # TODO: Implement CSV loading logic
-    print(f"Loading songs from {csv_path}...")
-    return []
+    import csv
+
+    float_fields = {"energy", "valence", "danceability", "acousticness", "tempo_bpm"}
+    int_fields = {"id"}
+
+    try:
+        with open(csv_path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            songs = []
+            for row in reader:
+                song = {}
+                for key, value in row.items():
+                    if key in int_fields:
+                        song[key] = int(value)
+                    elif key in float_fields:
+                        song[key] = float(value)
+                    else:
+                        song[key] = value
+                songs.append(song)
+            return songs
+    except FileNotFoundError:
+        print(f"Error: Could not find song data at '{csv_path}'.")
+        return []
+
+TEMPO_MIN = 40.0
+TEMPO_MAX = 200.0
 
 def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
-    """
-    Scores a single song against user preferences.
-    Required by recommend_songs() and src/main.py
-    """
-    # TODO: Implement scoring logic using your Algorithm Recipe from Phase 2.
-    # Expected return format: (score, reasons)
-    return []
+    """Return a weighted score in [0.0, 1.0] and a list of per-signal reason strings for one song."""
+    reasons = []
+
+    # Genre match (weight: 0.35)
+    if song["genre"] == user_prefs["genre"]:
+        genre_score = 1.0
+        reasons.append(f"Genre match: {song['genre']}")
+    else:
+        genre_score = 0.0
+        reasons.append(f"Genre mismatch: song is {song['genre']}, you prefer {user_prefs['genre']}")
+
+    # Mood match (weight: 0.25)
+    if song["mood"] == user_prefs["mood"]:
+        mood_score = 1.0
+        reasons.append(f"Mood match: {song['mood']}")
+    else:
+        mood_score = 0.0
+        reasons.append(f"Mood mismatch: song is {song['mood']}, you prefer {user_prefs['mood']}")
+
+    # Energy proximity (weight: 0.20)
+    target_energy = float(user_prefs["energy"])
+    song_energy = float(song["energy"])
+    energy_score = 1.0 - abs(song_energy - target_energy)
+    energy_diff = abs(song_energy - target_energy)
+    if energy_diff <= 0.10:
+        reasons.append(f"Energy close: song={song_energy:.2f}, target={target_energy:.2f}")
+    else:
+        reasons.append(f"Energy off: song={song_energy:.2f}, target={target_energy:.2f} (diff={energy_diff:.2f})")
+
+    # Acoustic match (weight: 0.12)
+    acoustic_target = 0.8 if user_prefs["likes_acoustic"] else 0.2
+    song_acousticness = float(song["acousticness"])
+    acoustic_score = 1.0 - abs(song_acousticness - acoustic_target)
+    reasons.append(
+        f"Acousticness: song={song_acousticness:.2f}, "
+        f"target={'0.8 (acoustic)' if user_prefs['likes_acoustic'] else '0.2 (electronic)'}"
+    )
+
+    # Tempo proximity (weight: 0.08)
+    norm_tempo = (float(song["tempo_bpm"]) - TEMPO_MIN) / (TEMPO_MAX - TEMPO_MIN)
+    tempo_score = 1.0 - abs(norm_tempo - target_energy)
+    reasons.append(
+        f"Tempo: {song['tempo_bpm']} BPM (normalized={norm_tempo:.2f}, target={target_energy:.2f})"
+    )
+
+    # Weighted sum
+    score = (
+        0.35 * genre_score
+        + 0.25 * mood_score
+        + 0.20 * energy_score
+        + 0.12 * acoustic_score
+        + 0.08 * tempo_score
+    )
+    score = max(0.0, min(1.0, score))
+
+    return score, reasons
 
 def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tuple[Dict, float, str]]:
-    """
-    Functional implementation of the recommendation logic.
-    Required by src/main.py
-    """
-    # TODO: Implement scoring and ranking logic
-    # Expected return format: (song_dict, score, explanation)
-    return []
+    """Score every song, sort by score descending, and return the top-k as (song, score, explanation) tuples."""
+    scored = [
+        (song, score, " | ".join(reasons))
+        for song in songs
+        for score, reasons in [score_song(user_prefs, song)]
+    ]
+
+    return sorted(scored, key=lambda x: x[1], reverse=True)[:k]

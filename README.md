@@ -2,16 +2,7 @@
 
 ## Project Summary
 
-In this project you will build and explain a small music recommender system.
-
-Your goal is to:
-
-- Represent songs and a user "taste profile" as data
-- Design a scoring rule that turns that data into recommendations
-- Evaluate what your system gets right and wrong
-- Reflect on how this mirrors real world AI recommenders
-
-Replace this paragraph with your own summary of what your version does.
+VibeMatch 1.0 scores every song in an 18-song catalog against four user inputs — preferred genre, mood, target energy level, and acoustic vs. electronic preference — using a weighted formula that combines five signals: genre match, mood match, energy proximity, acousticness match, and tempo proximity. Genre and mood are binary (match or no match), while the numeric signals use a sliding scale where closer always scores higher. The weights, adjusted through experimentation, are energy 0.40, mood 0.25, genre 0.175, acousticness 0.12, and tempo 0.055. Every recommendation comes with a plain-language explanation of exactly why that song was chosen, making the system fully transparent — you can always see the math and push back on it.
 
 ---
 
@@ -114,25 +105,31 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Experiments You Tried
 
-Use this section to document the experiments you ran. For example:
+**Experiment 1 — Weight shift: doubled energy, halved genre**
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+Starting weights were genre 0.35, energy 0.20. We doubled energy to 0.40 and halved genre to 0.175, trimming tempo from 0.08 to 0.055 to keep the sum exactly 1.0. For the standard pop/happy profile, Rooftop Lights (indie pop/happy, energy 0.76) jumped above Gym Hero (pop/intense, energy 0.93) at #2 — a more accurate result since Rooftop Lights actually feels like what a happy-pop listener wants. At spots #4 and #5, cross-genre songs like Night Drive Loop (synthwave) and Concrete Shadows (hip-hop) appeared purely because their energy was close to 0.80. Energy became a real tiebreaker instead of a footnote.
+
+**Experiment 2 — Six adversarial user profiles**
+
+Six profiles were designed to push the scoring into edge cases:
+
+- **The Paradox** (folk / sad / energy 0.9 / non-acoustic): Broken Compass ranked #1 despite being low-energy and highly acoustic — the genre+mood bonus was too large to overcome.
+- **The Ghost Genre** (country / happy): "country" has no songs in the catalog. Every song scored zero on genre. The winner was an indie pop song that happened to be happy and close in energy.
+- **The Acoustic Headbanger** (metal / dark / energy 0.96 / likes acoustic): Iron Cathedral ranked #1 at 0.90 despite having acousticness of 0.04 — nearly opposite of the acoustic target. Genre, mood, and energy alignment was strong enough to absorb the penalty.
+- **The Lofi Indecision** (lofi / chill / energy 0.38 / non-acoustic): Two songs tied on genre and mood. Midnight Coding beat Library Rain because its energy (0.42) was closer to 0.38 and its acousticness (0.71) was less extreme than Library Rain's (0.86).
+- **The Low-Energy Raver** (EDM / euphoric / energy 0.05 / acoustic): Solar Flare — a 138 BPM, fully electronic track — still ranked #1 despite a 0.90 energy mismatch. The genre+mood labels contributed 0.425 of its 0.681 total score. The energy penalty only cost 0.16 points.
+- **The Phantom Mood** (pop / melancholic): No pop song is melancholic, and the only melancholic song is classical. Genre won the trade-off — two wrong-mood pop songs ranked above the right-mood classical one.
+
+**Key finding across both experiments:** genre and mood labels dominated every ranking. Even after doubling the energy weight, the #1 result rarely changed. The numeric signals (energy, acousticness, tempo) function more as tiebreakers than as real drivers of the outcome.
 
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
-
-Examples:
-
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
-
-You will go deeper on this in your model card.
+- Small, skewed catalog — 18 songs, most genres appear once, only 4 songs below energy 0.40, and major audiences like country and Latin have no representation.
+- Labels override feel — genre and mood are binary and together dominate the score, so a song can rank #1 even when its energy and acoustics are maximally wrong.
+- Silent failures — missing genres, inferred tempo, and coarse acoustic preference all fail quietly with no warning to the user.
+- No learning or diversity — the system never updates from feedback, and the top 5 can all come from the same genre with no mechanism to surface anything unexpected.
 
 ---
 
@@ -144,9 +141,9 @@ Read and complete `model_card.md`:
 
 Write 1 to 2 paragraphs here about what you learned:
 
-- about how recommenders turn data into predictions
-- about where bias or unfairness could show up in systems like this
+The biggest thing this project taught me is that a recommender does not actually "understand" anything — it just measures distances. When you tell it you want happy pop music, it does not picture a vibe or imagine what would feel right. It converts your preference into numbers, converts each song into numbers, and finds the shortest gap between them. What surprised me is how often that gap-finding produces something that genuinely feels like a good pick — not because the algorithm is smart, but because songs that share a genre and mood label tend to actually feel similar. The formula gets lucky more than it gets it right.
 
+The bias question hit hardest when we ran the adversarial profiles. The system was not biased toward pop because it likes pop — it was biased toward pop because pop was one of the few genres with more than one song, and because the binary genre weight is large enough to anchor the entire ranking. Bias in a recommender is rarely a villain making bad choices. It is usually a design decision — which signals to weight, which categories to include, whose taste shaped the training data — that quietly advantages some users and ignores others. A calm listener, a country fan, or anyone whose preferences conflict with the catalog's assumptions just gets a worse experience, with no error message and no explanation.
 
 ---
 

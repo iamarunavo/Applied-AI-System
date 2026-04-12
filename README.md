@@ -57,6 +57,10 @@ All 18 songs are scored, sorted descending by score, and the top-k are returned 
 - **`likes_acoustic` is coarse.** A boolean maps to a soft target of 0.8 or 0.2. A user who moderately likes acoustic sound but not exclusively has no way to express that nuance.
 - **No diversity or novelty.** The system always returns the closest matches. A user who likes EDM will always get EDM first, with no mechanism to surface an unexpected discovery that might expand their taste.
 
+### Sample Output
+
+![Top recommendations terminal output](recommendations_demo.png)
+
 ---
 
 ## Getting Started

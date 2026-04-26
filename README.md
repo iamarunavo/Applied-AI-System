@@ -25,6 +25,15 @@
 
 ---
 
+## Demo and Portfolio
+
+**GitHub:** https://github.com/iamarunavo/Applied-AI-System
+
+**Video walkthrough:** [Watch on Loom](https://www.loom.com/share/8e8caa2fbcf74c2cb7049ccdb3a75a32)
+*(Demonstrates: end-to-end run, RAG retrieval, confidence guardrail, adversarial input, test suite)*
+
+---
+
 ## System Architecture
 
 ```

@@ -1,19 +1,56 @@
-id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness
-1,Sunrise City,Neon Echo,pop,happy,0.82,118,0.84,0.79,0.18
-2,Midnight Coding,LoRoom,lofi,chill,0.42,78,0.56,0.62,0.71
-3,Storm Runner,Voltline,rock,intense,0.91,152,0.48,0.66,0.10
-4,Library Rain,Paper Lanterns,lofi,chill,0.35,72,0.60,0.58,0.86
-5,Gym Hero,Max Pulse,pop,intense,0.93,132,0.77,0.88,0.05
-6,Spacewalk Thoughts,Orbit Bloom,ambient,chill,0.28,60,0.65,0.41,0.92
-7,Coffee Shop Stories,Slow Stereo,jazz,relaxed,0.37,90,0.71,0.54,0.89
-8,Night Drive Loop,Neon Echo,synthwave,moody,0.75,110,0.49,0.73,0.22
-9,Focus Flow,LoRoom,lofi,focused,0.40,80,0.59,0.60,0.78
-10,Rooftop Lights,Indigo Parade,indie pop,happy,0.76,124,0.81,0.82,0.35
-11,Concrete Shadows,Verse Knight,hip-hop,dark,0.78,88,0.32,0.76,0.08
-12,Autumn Sonata No. 3,Elara Strings,classical,melancholic,0.20,52,0.28,0.15,0.97
-13,Solar Flare,Pulse Grid,EDM,euphoric,0.95,138,0.88,0.94,0.02
-14,Velvet Nights,Sable Monroe,R&B,nostalgic,0.58,85,0.62,0.72,0.30
-15,Broken Compass,Hollow Creek,folk,sad,0.31,68,0.22,0.28,0.93
-16,Iron Cathedral,Vortex Null,metal,dark,0.96,168,0.24,0.45,0.04
-17,Rainy Side Street,T.J. Caldwell,blues,sad,0.45,74,0.38,0.48,0.76
-18,Neon Mirage,Hologram Sea,chillwave,dreamy,0.55,96,0.70,0.65,0.18
+id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,description
+1,Sunrise City,Neon Echo,pop,happy,0.82,118,0.84,0.79,0.18,"A bright upbeat pop track with high energy and infectious happiness perfect for mornings and good vibes"
+2,Midnight Coding,LoRoom,lofi,chill,0.42,78,0.56,0.62,0.71,"A mellow lofi beat with gentle drums and hazy samples great for late night focus sessions"
+3,Storm Runner,Voltline,rock,intense,0.91,152,0.48,0.66,0.10,"A driving hard rock anthem with loud guitars and relentless energy built for intensity and adrenaline"
+4,Library Rain,Paper Lanterns,lofi,chill,0.35,72,0.60,0.58,0.86,"A soft acoustic lofi track evoking rain and quiet study spaces warm and deeply relaxing"
+5,Gym Hero,Max Pulse,pop,intense,0.93,132,0.77,0.88,0.05,"A high octane pop workout track with pounding beats and relentless energy for pushing limits"
+6,Spacewalk Thoughts,Orbit Bloom,ambient,chill,0.28,60,0.65,0.41,0.92,"A slow drifting ambient soundscape with soft pads and spacious reverb for deep meditation and rest"
+7,Coffee Shop Stories,Slow Stereo,jazz,relaxed,0.37,90,0.71,0.54,0.89,"A warm acoustic jazz piece with gentle piano and upright bass perfect for a quiet Sunday morning"
+8,Night Drive Loop,Neon Echo,synthwave,moody,0.75,110,0.49,0.73,0.22,"A moody synthwave track with pulsing arpeggios and neon atmosphere reminiscent of late night city drives"
+9,Focus Flow,LoRoom,lofi,focused,0.40,80,0.59,0.60,0.78,"A steady lofi hip hop beat designed for deep focus and productive work or study sessions"
+10,Rooftop Lights,Indigo Parade,indie pop,happy,0.76,124,0.81,0.82,0.35,"An uplifting indie pop track with jangly guitars and feel good energy great for summer celebrations"
+11,Concrete Shadows,Verse Knight,hip-hop,dark,0.78,88,0.32,0.76,0.08,"A dark brooding hip hop track with hard hitting beats and introspective dark lyrics"
+12,Autumn Sonata No. 3,Elara Strings,classical,melancholic,0.20,52,0.28,0.15,0.97,"A slow melancholic classical string quartet piece with deep emotional weight and quiet sadness"
+13,Solar Flare,Pulse Grid,EDM,euphoric,0.95,138,0.88,0.94,0.02,"A massive euphoric EDM banger with soaring synths and explosive drops for festivals and peak energy"
+14,Velvet Nights,Sable Monroe,R&B,nostalgic,0.58,85,0.62,0.72,0.30,"A smooth nostalgic R&B track with silky vocals and warm production evoking late summer evenings"
+15,Broken Compass,Hollow Creek,folk,sad,0.31,68,0.22,0.28,0.93,"A quiet sad folk ballad with acoustic guitar and raw emotional vocals about loss and longing"
+16,Iron Cathedral,Vortex Null,metal,dark,0.96,168,0.24,0.45,0.04,"A crushing heavy metal track with blast beats and dark heavy riffs for maximum intensity"
+17,Rainy Side Street,T.J. Caldwell,blues,sad,0.45,74,0.38,0.48,0.76,"A melancholic blues track with slow guitar and soulful singing perfect for rainy introspective moods"
+18,Neon Mirage,Hologram Sea,chillwave,dreamy,0.55,96,0.70,0.65,0.18,"A hazy dreamy chillwave track with reverby synths and soft beats floating between nostalgia and dreams"
+19,Golden Hour,Amber Soul,soul,romantic,0.62,98,0.78,0.71,0.45,"A warm soulful track with lush instrumentation and romantic feel perfect for golden hour moments"
+20,Sunday Morning Ease,Clara Bloom,pop,peaceful,0.38,82,0.75,0.45,0.88,"A gentle acoustic pop song with soft vocals and a peaceful Sunday morning warmth and calm"
+21,Acid Rain,The Hollow,alternative,melancholic,0.67,108,0.35,0.55,0.22,"A melancholic alternative rock track with distorted guitars and an emotional rainy day atmosphere"
+22,Bossa Tarde,Rio Echoes,bossa nova,relaxed,0.36,88,0.70,0.48,0.82,"A gentle bossa nova piece with nylon string guitar and light percussion evoking tropical relaxation"
+23,Dirt Road Home,Blue Ridge,country,nostalgic,0.48,94,0.65,0.55,0.78,"A nostalgic country track with acoustic guitar and warm storytelling about home and simpler times"
+24,Static Pulse,Grid Works,electronic,focused,0.65,120,0.52,0.70,0.08,"A crisp electronic track with driving four on the floor beats and hypnotic sequences for focus and work"
+25,Smoke Signals,Ghost Verse,hip-hop,dark,0.72,94,0.38,0.68,0.12,"A dark atmospheric hip hop track with heavy bass and moody trap influenced production and dark energy"
+26,Cherry Blossom Rain,Pastel Wave,indie pop,dreamy,0.50,102,0.72,0.60,0.52,"A soft dreamy indie pop track with light guitars and airy vocals evoking spring and gentle longing"
+27,Piano Nocturne,Elara Strings,classical,peaceful,0.25,58,0.55,0.20,0.95,"A slow peaceful piano nocturne with flowing melody and serene quiet suitable for late night listening"
+28,Midnight Waltz,Slow Stereo,jazz,romantic,0.48,96,0.68,0.52,0.85,"A romantic late night jazz waltz with brushed drums and intimate saxophone perfect for slow dances"
+29,Island Sway,Coral Rhythm,reggae,happy,0.60,96,0.80,0.75,0.40,"An upbeat happy reggae track with rhythmic guitar and feel good vibes from sun drenched islands"
+30,City of Stars,Neon Echo,pop,uplifting,0.74,122,0.85,0.78,0.25,"An uplifting soaring pop anthem with big chorus and optimistic energy about chasing dreams"
+31,Fireplace Sessions,Hollow Creek,folk,relaxed,0.28,60,0.70,0.35,0.94,"A cozy acoustic folk track with fingerpicked guitar and warm vocals perfect for sitting by the fire"
+32,Bedroom Eyes,Paper Lanterns,bedroom pop,nostalgic,0.44,85,0.66,0.56,0.62,"A lo-fi bedroom pop song with warm fuzzy production and nostalgic emotional resonance and softness"
+33,Morning Pages,LoRoom,lofi,focused,0.35,74,0.64,0.52,0.75,"A soft lofi track with gentle piano and static ambiance perfect for morning journaling and quiet reflection"
+34,Falling Leaves,Blue Ridge,folk,melancholic,0.33,70,0.38,0.35,0.88,"A bittersweet acoustic folk track about autumn change and letting go with fingerpicked guitar and gentle vocals"
+35,Neon Circuit,Voltline,synthwave,intense,0.85,142,0.58,0.78,0.06,"A fast intense synthwave track with pumping drums and aggressive synth leads built for speed and adrenaline"
+36,Soulmates,Sable Monroe,R&B,romantic,0.62,90,0.72,0.68,0.38,"A smooth romantic R&B track with tender vocals and lush production perfect for intimate moments"
+37,Bar at 2AM,T.J. Caldwell,blues,moody,0.42,72,0.35,0.45,0.82,"A late night blues track with slow guitar and a heavy melancholic bar closing mood and atmosphere"
+38,Club Banger,Pulse Grid,EDM,euphoric,0.92,135,0.82,0.90,0.04,"A massive club EDM track with euphoric build ups and crowd moving drops for dance floors and parties"
+39,Mountain Air,Blue Ridge,folk,peaceful,0.30,65,0.68,0.32,0.92,"A peaceful acoustic folk piece with open tuning guitar and nature inspired tranquility and calm"
+40,Late Night City,The Hollow,alternative,moody,0.60,100,0.45,0.58,0.30,"A moody alternative rock track with shimmering guitars and late night urban melancholy and tension"
+41,Summer Pop,Indigo Parade,pop,happy,0.80,128,0.88,0.84,0.15,"An energetic summer pop hit with bright production and carefree happy energy for hot days and fun"
+42,Hip Hop Tears,Ghost Verse,hip-hop,sad,0.65,82,0.28,0.62,0.15,"An emotional sad hip hop track with raw vulnerable lyrics over minimalist melancholic beats"
+43,Bass Drop,Grid Works,electronic,intense,0.90,148,0.52,0.82,0.03,"A high energy electronic track with massive bass drops and intense sequences for peak workout moments"
+44,Slow Jazz Rain,Rio Echoes,jazz,chill,0.32,68,0.58,0.42,0.90,"A slow chilled jazz piece with brushed drums and muted trumpet evoking rainy quiet afternoons"
+45,Glass House,Pastel Wave,indie pop,dreamy,0.52,104,0.65,0.62,0.45,"A dreamy indie pop track with shimmering guitars and soft ethereal vocals floating through hazy melodies"
+46,Punk Summer,Voltline,punk,intense,0.88,162,0.62,0.70,0.05,"A fast aggressive punk track with raw guitars and shouted vocals perfect for summer rebellion and energy"
+47,After the Storm,Elara Strings,classical,uplifting,0.38,88,0.72,0.28,0.92,"An uplifting classical piece with swelling strings and a sense of hope and renewal after difficulty"
+48,Trap God,Verse Knight,trap,dark,0.80,140,0.35,0.72,0.10,"A dark hard trap track with 808s and hi hat rolls for maximum street energy and dark atmosphere"
+49,Velvet Revolution,Amber Soul,soul,dark,0.65,95,0.42,0.58,0.40,"A dark soulful track with gritty production and intense vocals exploring tension and unresolved emotion"
+50,Coastal Sunrise,Indigo Parade,indie pop,uplifting,0.68,118,0.78,0.72,0.30,"An uplifting coastal indie pop track with bright jangly guitars and optimistic feel good morning energy"
+51,Heartbreak Hotel,T.J. Caldwell,blues,sad,0.55,86,0.30,0.42,0.55,"A classic blues influenced sad ballad with emotive guitar solos and heartache drenched soulful vocals"
+52,Dreaming in Color,Hologram Sea,chillwave,dreamy,0.50,90,0.72,0.60,0.32,"A hazy dreamy chillwave track drifting between waking and sleep with warm reverby synths and softness"
+53,Smooth Operator,Slow Stereo,jazz,relaxed,0.45,92,0.68,0.56,0.78,"A smooth relaxed jazz track with laid back saxophone and cool brushed rhythms perfect for unwinding"
+54,Battle Cry,Max Pulse,metal,intense,0.94,174,0.30,0.52,0.03,"An intense metal battle track with crushing riffs and thunderous drums for maximum adrenaline"
+55,Acoustic Sunrise,Clara Bloom,folk,uplifting,0.42,78,0.76,0.40,0.92,"A gentle uplifting acoustic folk piece with bright fingerpicking and optimistic morning energy and warmth"

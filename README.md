@@ -1,254 +1,265 @@
-# 🎵 Music Recommender Simulation
+# VibeMatch 2.0 — RAG-Powered Music Recommender
 
-## Project Summary
-
-VibeMatch 1.0 scores every song in an 18-song catalog against four user inputs — preferred genre, mood, target energy level, and acoustic vs. electronic preference — using a weighted formula that combines five signals: genre match, mood match, energy proximity, acousticness match, and tempo proximity. Genre and mood are binary (match or no match), while the numeric signals use a sliding scale where closer always scores higher. The weights, adjusted through experimentation, are energy 0.40, mood 0.25, genre 0.175, acousticness 0.12, and tempo 0.055. Every recommendation comes with a plain-language explanation of exactly why that song was chosen, making the system fully transparent — you can always see the math and push back on it.
+> An applied AI system that combines semantic retrieval, weighted scoring, confidence estimation, and structured logging into a conversational CLI music recommender — built entirely without external APIs.
 
 ---
 
-## How The System Works
+## Original Project
 
-Real-world recommenders like Spotify and YouTube work in two stages: they first score every candidate song against what they know about the user, then rank those scores to surface the best matches. The scoring itself draws on two kinds of signals — categorical signals like genre and mood that act as hard filters, and continuous numeric signals like energy, valence, and danceability that measure how closely a song's feel matches what the user is looking for. Platforms combine hundreds of such signals using weighted models trained on billions of listening events. This simulation strips that down to its essential logic.
+**VibeMatch 1.0** (Module 3) was a transparent, rule-based CLI music recommender that scored an 18-song catalog against four hardcoded user inputs — preferred genre, mood, energy level, and acoustic preference — using a 5-signal weighted formula. It returned ranked results with plain-language explanations of every score, prioritizing interpretability over complexity. While the scoring logic worked well for internally consistent preferences, it suffered from binary keyword matching, a sparse catalog, and an inability to accept natural language input.
 
-This version prioritizes **transparency over complexity**. Each song in `data/songs.csv` is represented by its genre, mood, energy, valence, danceability, acousticness, and tempo. A user profile stores a preferred genre, mood, target energy level, and whether they prefer acoustic or electronic production. The recommender scores every song against the user profile using a weighted sum of five signals, ranks all scores, and returns the top-k results with a plain-language explanation of why each one was chosen. The goal is a system whose every decision can be read, reasoned about, and challenged — which is something real production systems rarely offer.
+---
 
-### Algorithm Recipe
+## What's New in 2.0
 
-**Step 1 — Compute five signal scores for each song:**
-
-| Signal | Formula | Weight |
+| Feature | V1.0 | V2.0 |
 |---|---|---|
-| Genre match | `1.0` if genre matches, else `0.0` | **0.35** |
-| Mood match | `1.0` if mood matches, else `0.0` | **0.25** |
-| Energy proximity | `1 - \|song_energy − target_energy\|` | **0.20** |
-| Acoustic match | `1 - \|song_acousticness − acoustic_target\|` where `acoustic_target = 0.8` if `likes_acoustic` else `0.2` | **0.12** |
-| Tempo proximity | `1 - \|norm_tempo − target_energy\|` where `norm_tempo = (bpm − 40) / 160` | **0.08** |
-
-Proximity scores use the formula `1 − |difference|` so that a perfect match scores 1.0 and a maximum mismatch scores 0.0 — closer always means higher, with no cliff edges.
-
-Tempo has no direct user target, so `target_energy` is used as a soft proxy: high-energy users tend to prefer faster tempos. Tempo is normalized to the range 40–200 BPM before comparison.
-
-**Step 2 — Compute the weighted sum:**
-
-```
-score = 0.35 × genre + 0.25 × mood + 0.20 × energy + 0.12 × acoustic + 0.08 × tempo
-```
-
-The result is clamped to `[0.0, 1.0]`. A perfect match across all signals scores 1.0; a song with no categorical matches and opposite numerics scores around 0.20.
-
-**Step 3 — Rank and return:**
-
-All 18 songs are scored, sorted descending by score, and the top-k are returned with an explanation string describing which signals matched and by how much.
-
-### Known Biases and Limitations
-
-- **Genre sparsity bias.** Most genres appear only once in the 18-song catalog. A genre match adds 0.35 points — enough to lift that single song above most non-matching songs regardless of how well the numerics align. Users with niche genre preferences get one strong match and then a long tail of genre-miss songs ranked by feel alone.
-- **Mood sparsity bias.** Same issue at 0.25 weight. With 10 of 12 moods appearing only once, mood match is nearly binary: you either hit the one song or you don't.
-- **Tempo is inferred, not stated.** The system derives a tempo target from `target_energy` as a proxy. This works for the general case (calm users prefer slow songs, energetic users prefer fast ones) but breaks for edge cases like slow, heavy metal or fast classical music — the signal will fire incorrectly.
-- **`likes_acoustic` is coarse.** A boolean maps to a soft target of 0.8 or 0.2. A user who moderately likes acoustic sound but not exclusively has no way to express that nuance.
-- **No diversity or novelty.** The system always returns the closest matches. A user who likes EDM will always get EDM first, with no mechanism to surface an unexpected discovery that might expand their taste.
-
-### Sample Output
-
-![Top recommendations terminal output](recommendations_demo.png)
-
-#### Adversarial / Edge Case Profiles
-
-![Profile 1 — The Paradox: folk + sad + energy 0.9 + non-acoustic](edgecase1.png)
-
-![Profile 2 — The Ghost Genre: country + happy (no country songs in catalog)](edgecase2.png)
-
-![Profile 3 — The Acoustic Headbanger: metal + dark + energy 0.96 + likes_acoustic](edgecase3.png)
-
-![Profile 4 — The Lofi Indecision: lofi + chill + energy 0.38 + non-acoustic](edgecase4.png)
-
-![Profile 5 — The Low-Energy Raver: EDM + euphoric + energy 0.05 + acoustic](edgecase5.png)
-
-![Profile 6 — The Phantom Mood: pop + melancholic (no pop/melancholic song exists)](edgecase6.png)
+| Input method | Hardcoded Python dict | Free-text natural language |
+| Catalog size | 18 songs | 55 songs |
+| Retrieval | Keyword-exact match | Semantic embeddings (RAG) |
+| Genre/mood handling | None → silent 0 score | None → neutral 0.5 score |
+| Diversity | All top-5 from same genre | Max 2 per genre (diversity rule) |
+| Confidence | None | Scored per session (0.0–1.0) |
+| Logging | None | Structured JSON Lines |
+| Tests | 2 | 29 (across 4 modules) |
 
 ---
 
-## Getting Started
+## System Architecture
 
-### Setup
+```
+User free-text query (CLI)
+        │
+        ▼
+  ┌─────────────┐
+  │  parser.py  │  Keyword + fuzzy matching → UserProfile dict
+  └──────┬──────┘  (genre, mood, energy, likes_acoustic)
+         │
+         ▼
+  ┌─────────────────┐
+  │  retriever.py   │  sentence-transformers (all-MiniLM-L6-v2)
+  │  (RAG layer)    │  Cosine similarity search → top-15 candidates
+  └──────┬──────────┘
+         │
+         ▼
+  ┌──────────────────┐
+  │  recommender.py  │  Weighted scoring on candidates (5 signals)
+  │  (scorer)        │  Diversity rule: max 2 per genre in top-5
+  └──────┬───────────┘
+         │
+         ▼
+  ┌───────────────┐
+  │ evaluator.py  │  Confidence = f(score margin, signals matched, genre hit)
+  └──────┬────────┘
+         │
+         ▼
+  ┌─────────────┐
+  │  logger.py  │  Append JSON Lines entry to logs/sessions.jsonl
+  └─────────────┘
+         │
+         ▼
+  CLI display → user refines → loop
+```
 
-1. Create a virtual environment (optional but recommended):
+See [assets/architecture.png](assets/architecture.png) for the exported diagram.
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate      # Mac or Linux
-   .venv\Scripts\activate         # Windows
+---
 
-2. Install dependencies
+## Setup
+
+**Requirements:** Python 3.9+
 
 ```bash
+# 1. Clone and enter the repo
+git clone https://github.com/ArunavoChowdhury/applied-ai-system-project.git
+cd applied-ai-system-project
+
+# 2. Create a virtual environment (recommended)
+python -m venv .venv
+source .venv/bin/activate        # Mac / Linux
+.venv\Scripts\activate           # Windows
+
+# 3. Install dependencies
 pip install -r requirements.txt
+
+# 4. Run the app
+python src/main.py
 ```
 
-3. Run the app:
+The first run downloads the `all-MiniLM-L6-v2` model (~80 MB) and caches it locally. Subsequent runs start in under 5 seconds.
+
+**Run tests:**
 
 ```bash
-python -m src.main
+pytest tests/ -v
 ```
 
-### Running Tests
+---
 
-Run the starter tests with:
+## Sample Interactions
 
-```bash
-pytest
+### 1. Chill jazz for a rainy day
+
+```
+What do you want to listen to? > something chill and jazzy for a rainy Sunday
+
+────────────────────────────────────────────────────────
+  Confidence: High (0.76)
+────────────────────────────────────────────────────────
+
+  #1  Slow Jazz Rain — Rio Echoes
+       Score: 0.87  |  Jazz · Chill
+       Why:
+         • Genre match: jazz
+         • Mood match: chill
+         • Energy close: song=0.32, target=0.30
+         • Acousticness: song=0.90, target=0.5 (unspecified)
+         • Tempo: 68 BPM (normalized=0.18, target=0.30)
+
+  #2  Coffee Shop Stories — Slow Stereo
+       Score: 0.82  |  Jazz · Relaxed
+       Why:
+         • Genre match: jazz
+         • Mood mismatch: song is relaxed, you prefer chill
+         • Energy close: song=0.37, target=0.30
+         ...
 ```
 
-You can add more tests in `tests/test_recommender.py`.
+### 2. High-energy EDM workout
+
+```
+What do you want to listen to? > energetic EDM for a hard workout
+
+────────────────────────────────────────────────────────
+  Confidence: High (0.88)
+────────────────────────────────────────────────────────
+
+  #1  Solar Flare — Pulse Grid
+       Score: 0.94  |  Edm · Euphoric
+       Why:
+         • Genre match: EDM
+         • Mood mismatch: song is euphoric, you prefer intense
+         • Energy close: song=0.95, target=0.85
+         • Acousticness: song=0.02, target=0.2 (electronic)
+         ...
+
+  #2  Club Banger — Pulse Grid
+       Score: 0.89  |  Edm · Euphoric
+       ...
+```
+
+### 3. Ambiguous query — low confidence warning
+
+```
+What do you want to listen to? > something nice to listen to
+
+  Note: Low confidence — your query was ambiguous.
+  Try specifying a genre or mood (e.g. 'jazz', 'chill').
+
+────────────────────────────────────────────────────────
+  Confidence: Low (0.18)
+────────────────────────────────────────────────────────
+
+  #1  Neon Mirage — Hologram Sea
+       Score: 0.61  |  Chillwave · Dreamy
+       ...
+```
 
 ---
 
-## Experiments You Tried
+## Design Decisions
 
-**Experiment 1 — Weight shift: doubled energy, halved genre**
+### Why RAG instead of pure keyword matching?
 
-Starting weights were genre 0.35, energy 0.20. We doubled energy to 0.40 and halved genre to 0.175, trimming tempo from 0.08 to 0.055 to keep the sum exactly 1.0. For the standard pop/happy profile, Rooftop Lights (indie pop/happy, energy 0.76) jumped above Gym Hero (pop/intense, energy 0.93) at #2 — a more accurate result since Rooftop Lights actually feels like what a happy-pop listener wants. At spots #4 and #5, cross-genre songs like Night Drive Loop (synthwave) and Concrete Shadows (hip-hop) appeared purely because their energy was close to 0.80. Energy became a real tiebreaker instead of a footnote.
+VibeMatch 1.0 failed silently when users typed genres not in the catalog — it just scored them 0 with no feedback. The semantic retriever fixes this: "something dreamy and atmospheric" correctly surfaces ambient and chillwave songs even if neither word appears in the query. The retrieval step narrows 55 songs to 15 semantically relevant candidates; the weighted scorer then ranks those 15 using the explainable formula from V1.0. This separation keeps the scoring fully transparent while giving the retrieval layer the fuzzy matching power it needs.
 
-**Experiment 2 — Six adversarial user profiles**
+### Why local embeddings (no API)?
 
-Six profiles were designed to push the scoring into edge cases:
+`all-MiniLM-L6-v2` from `sentence-transformers` is 80 MB, runs in ~1 second, and requires no API key or network call at inference time. For a music recommender, this means the system works offline, has zero marginal cost per query, and avoids any rate-limit or privacy concern. The model is strong enough for this task — song descriptions are short and semantically clear.
 
-- **The Paradox** (folk / sad / energy 0.9 / non-acoustic): Broken Compass ranked #1 despite being low-energy and highly acoustic — the genre+mood bonus was too large to overcome.
-- **The Ghost Genre** (country / happy): "country" has no songs in the catalog. Every song scored zero on genre. The winner was an indie pop song that happened to be happy and close in energy.
-- **The Acoustic Headbanger** (metal / dark / energy 0.96 / likes acoustic): Iron Cathedral ranked #1 at 0.90 despite having acousticness of 0.04 — nearly opposite of the acoustic target. Genre, mood, and energy alignment was strong enough to absorb the penalty.
-- **The Lofi Indecision** (lofi / chill / energy 0.38 / non-acoustic): Two songs tied on genre and mood. Midnight Coding beat Library Rain because its energy (0.42) was closer to 0.38 and its acousticness (0.71) was less extreme than Library Rain's (0.86).
-- **The Low-Energy Raver** (EDM / euphoric / energy 0.05 / acoustic): Solar Flare — a 138 BPM, fully electronic track — still ranked #1 despite a 0.90 energy mismatch. The genre+mood labels contributed 0.425 of its 0.681 total score. The energy penalty only cost 0.16 points.
-- **The Phantom Mood** (pop / melancholic): No pop song is melancholic, and the only melancholic song is classical. Genre won the trade-off — two wrong-mood pop songs ranked above the right-mood classical one.
+### Why keep the weighted scorer?
 
-**Key finding across both experiments:** genre and mood labels dominated every ranking. Even after doubling the energy weight, the #1 result rarely changed. The numeric signals (energy, acousticness, tempo) function more as tiebreakers than as real drivers of the outcome.
+The V1.0 weighted formula is the system's most valuable feature: it produces a human-readable explanation for every result. Replacing it with a pure embedding ranker would give slightly better semantic ordering but completely opaque results. Keeping it as the final ranking step preserves explainability while the retriever handles the parts where keyword matching was failing.
 
----
+### The diversity rule trade-off
 
-## Limitations and Risks
-
-- Small, skewed catalog — 18 songs, most genres appear once, only 4 songs below energy 0.40, and major audiences like country and Latin have no representation.
-- Labels override feel — genre and mood are binary and together dominate the score, so a song can rank #1 even when its energy and acoustics are maximally wrong.
-- Silent failures — missing genres, inferred tempo, and coarse acoustic preference all fail quietly with no warning to the user.
-- No learning or diversity — the system never updates from feedback, and the top 5 can all come from the same genre with no mechanism to surface anything unexpected.
+Without the diversity rule, a pop/happy user's top-5 could all be pop songs, creating a filter bubble. Capping each genre at 2 results in top-5 ensures variety but can return fewer than k results when the catalog has limited genre coverage. This is a documented trade-off — correctness and transparency matter more than always filling k slots.
 
 ---
 
-## Reflection
+## Testing Summary
 
-Read and complete `model_card.md`:
+```
+29 tests across 4 modules — 29 passed, 0 failed (25s runtime)
 
-[**Model Card**](model_card.md)
+Module               Tests   What's covered
+─────────────────────────────────────────────────────────
+test_recommender.py    6     Sorted results, diversity rule, None-safe
+                             scoring, adversarial calm-EDM case
+test_parser.py        11     Genre/mood detection, energy inference,
+                             acoustic detection, case handling, empty input
+test_evaluator.py      6     High/low/medium confidence, genre hit bonus,
+                             empty results edge case
+test_retriever.py      6     Count, semantic ordering, empty query,
+                             catalog-size cap, fallback description
+```
 
-Write 1 to 2 paragraphs here about what you learned:
-
-The biggest thing this project taught me is that a recommender does not actually "understand" anything — it just measures distances. When you tell it you want happy pop music, it does not picture a vibe or imagine what would feel right. It converts your preference into numbers, converts each song into numbers, and finds the shortest gap between them. What surprised me is how often that gap-finding produces something that genuinely feels like a good pick — not because the algorithm is smart, but because songs that share a genre and mood label tend to actually feel similar. The formula gets lucky more than it gets it right.
-
-The bias question hit hardest when we ran the adversarial profiles. The system was not biased toward pop because it likes pop — it was biased toward pop because pop was one of the few genres with more than one song, and because the binary genre weight is large enough to anchor the entire ranking. Bias in a recommender is rarely a villain making bad choices. It is usually a design decision — which signals to weight, which categories to include, whose taste shaped the training data — that quietly advantages some users and ignores others. A calm listener, a country fan, or anyone whose preferences conflict with the catalog's assumptions just gets a worse experience, with no error message and no explanation.
-
----
-
-## 7. `model_card_template.md`
-
-Combines reflection and model card framing from the Module 3 guidance. :contentReference[oaicite:2]{index=2}  
-
-```markdown
-# 🎧 Model Card - Music Recommender Simulation
-
-## 1. Model Name
-
-Give your recommender a name, for example:
-
-> VibeFinder 1.0
+**Key findings:**
+- The adversarial "calm EDM" test confirmed the documented limitation: when genre+mood labels match, numeric mismatch cannot fully overcome them. Score of 0.54 vs the expected <0.75 threshold.
+- Low-confidence warning correctly triggers when fewer than 2 profile fields are parsed.
+- Semantic retriever correctly ranks "sad acoustic ballad" → folk before EDM in every run.
+- The diversity rule: with 5 identical pop songs + 1 jazz song, the result caps pop at 2 and includes jazz despite its lower score.
 
 ---
 
-## 2. Intended Use
+## Reflection and Ethics
 
-- What is this system trying to do
-- Who is it for
+### Limitations
 
-Example:
+- **18 new genres still dominate**: the catalog expanded to 55 songs but high-energy genres (EDM, metal, pop) have 3–4 entries while others still have 1. A niche-genre user still hits the filter-bubble problem faster.
+- **Parser is keyword-dependent**: "I want something to study to" doesn't detect "focused" or "lofi" because those exact words aren't in the query. The semantic retriever partially compensates, but the UserProfile remains incomplete, lowering confidence scores.
+- **Tempo is still inferred from energy**: "fast classical" and "slow metal" remain edge cases where the tempo proxy fires incorrectly.
 
-> This model suggests 3 to 5 songs from a small catalog based on a user's preferred genre, mood, and energy level. It is for classroom exploration only, not for real users.
+### Could this be misused?
 
----
+A music recommender is relatively low-stakes, but the design patterns apply to higher-stakes systems. Filter bubbles — where the model amplifies existing preferences rather than broadening them — are the clearest risk. In a real deployment, a recommender that confidently surfaces only one genre could reduce exposure to diverse artists and create economic harm for underrepresented musicians. The diversity rule in this system is a deliberate counter-measure. The confidence score and low-confidence warning are another: they signal to the user (and any human reviewer) when the system is guessing rather than matching.
 
-## 3. How It Works (Short Explanation)
+### What surprised me
 
-Describe your scoring logic in plain language.
+Testing revealed that the semantic retriever's ordering was often *more* intuitive than the weighted scorer's output. For queries like "melancholic piano evening", the retriever surfaced classical and jazz songs correctly even though "melancholic" is in the mood list — but the weighted scorer then sometimes promoted a genre-matching song with the wrong energy above a perfect semantic match. The two components have genuine disagreements, which is both a flaw and an opportunity: the tension could be resolved with a reranking step that blends both signals.
 
-- What features of each song does it consider
-- What information about the user does it use
-- How does it turn those into a number
+### AI collaboration
 
-Try to avoid code in this section, treat it like an explanation to a non programmer.
+During this project, Claude suggested using `difflib.get_close_matches` for fuzzy genre detection — a standard library solution I hadn't considered that avoided adding a heavy NLP dependency just for typo correction. That was directly useful.
 
----
-
-## 4. Data
-
-Describe your dataset.
-
-- How many songs are in `data/songs.csv`
-- Did you add or remove any songs
-- What kinds of genres or moods are represented
-- Whose taste does this data mostly reflect
+One suggestion that didn't work as well: Claude initially proposed returning the diversity-capped results by filling remaining slots with the next-best songs regardless of genre, which would have quietly defeated the purpose of the diversity rule. After pushing back, the simpler approach — just return fewer results when diversity can't be met — proved cleaner and more honest about the system's limitations.
 
 ---
 
-## 5. Strengths
+## File Structure
 
-Where does your recommender work well
-
-You can think about:
-- Situations where the top results "felt right"
-- Particular user profiles it served well
-- Simplicity or transparency benefits
-
----
-
-## 6. Limitations and Bias
-
-Where does your recommender struggle
-
-Some prompts:
-- Does it ignore some genres or moods
-- Does it treat all users as if they have the same taste shape
-- Is it biased toward high energy or one genre by default
-- How could this be unfair if used in a real product
-
----
-
-## 7. Evaluation
-
-How did you check your system
-
-Examples:
-- You tried multiple user profiles and wrote down whether the results matched your expectations
-- You compared your simulation to what a real app like Spotify or YouTube tends to recommend
-- You wrote tests for your scoring logic
-
-You do not need a numeric metric, but if you used one, explain what it measures.
-
----
-
-## 8. Future Work
-
-If you had more time, how would you improve this recommender
-
-Examples:
-
-- Add support for multiple users and "group vibe" recommendations
-- Balance diversity of songs instead of always picking the closest match
-- Use more features, like tempo ranges or lyric themes
-
----
-
-## 9. Personal Reflection
-
-A few sentences about what you learned:
-
-- What surprised you about how your system behaved
-- How did building this change how you think about real music recommenders
-- Where do you think human judgment still matters, even if the model seems "smart"
-
+```
+applied-ai-system-project/
+├── data/
+│   └── songs.csv              55-song catalog with descriptions
+├── src/
+│   ├── main.py                Conversational CLI loop
+│   ├── recommender.py         Weighted scorer + Recommender class
+│   ├── retriever.py           Semantic RAG retriever
+│   ├── parser.py              Natural language → UserProfile
+│   ├── evaluator.py           Confidence scoring
+│   └── logger.py              Structured JSON Lines logging
+├── tests/
+│   ├── test_recommender.py
+│   ├── test_retriever.py
+│   ├── test_parser.py
+│   └── test_evaluator.py
+├── logs/
+│   └── sessions.jsonl         Auto-created on first run
+├── assets/
+│   └── architecture.png       System diagram
+├── model_card.md
+├── reflection.md
+├── requirements.txt
+└── README.md
+```

@@ -243,6 +243,9 @@ During this project, Claude suggested using `difflib.get_close_matches` for fuzz
 
 One suggestion that didn't work as well: Claude initially proposed returning the diversity-capped results by filling remaining slots with the next-best songs regardless of genre, which would have quietly defeated the purpose of the diversity rule. After pushing back, the simpler approach — just return fewer results when diversity can't be met — proved cleaner and more honest about the system's limitations.
 
+### Reflection Paragraph
+
+VibeMatch 2.0 reflects how I approach applied AI, first I start with a working, explainable baseline, identify exactly where it fails through adversarial testing, and only add complexity where it earns its weight. The RAG retriever solves a real gap, the keyword matching failing silently and the confidence scorer turns an invisible failure mode into a visible signal, and the diversity rule addresses a documented bias without sacrificing transparency. I'm more interested in systems whose decisions can be read and challenged than in systems that simply perform well on average, because the average hides the cases that matter most. Building this taught me that the gap between "technically correct" and "actually useful" is where the real engineering work lives.
 ---
 
 ## File Structure
